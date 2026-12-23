@@ -85,7 +85,7 @@ frappe.pages["trace-batch"].on_page_load = (wrapper) => {
 		if (d.issues.length) parts.push(section(__("Issues and decisions"), table([
 			[__("Issue"), (r) => link("Batch Issue", r.name)], [__("Status"), (r) => status(r.status)],
 			[__("Flagged"), (r) => `${esc(r.raised_by_name)}, ${esc(r.location)}<div class="text-muted">${time(r.raised_on)}</div>${esc(r.reason)}`],
-			[__("Decision"), (r) => (r.decision ? `${esc(__(r.decision))}: ${esc(r.decided_by_name)}, ${esc(r.decision_location_name)}<div class="text-muted">${time(r.decided_on)}</div>${esc(r.decision_reason)}` : __("Waiting for a manager"))],
+			[__("Decision"), (r) => (r.decision ? `${esc(__(r.decision))}: ${esc(r.decided_by_name)}, ${esc(r.decision_location_name)}<div class="text-muted">${time(r.decided_on)}</div>${esc(r.decision_reason)}${r.evidence ? `<div class="text-muted">${__("Evidence")}: ${esc(r.evidence)}</div>` : ""}` : __("Waiting for a manager"))],
 		], d.issues)));
 		if (d.reversals.length) parts.push(section(__("Reversals"), table([
 			[__("Reversal"), (r) => esc(r.name)], [__("Recall"), (r) => esc(r.batch_issue)], [__("By"), (r) => esc(r.reversed_by_name)], [__("When"), (r) => time(r.reversed_on)], [__("Review"), (r) => esc(r.review)], [__("Reason"), (r) => esc(r.reason)],

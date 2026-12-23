@@ -13,6 +13,8 @@ from frappe.utils import cstr, now_datetime
 from fdirt.access import ADMIN, MANAGER, permitted_locations
 
 SKIP = {"modified", "modified_by", "creation", "owner", "idx", "docstatus", "snapshot", "fdirt_identity", "password", "new_password", "api_secret", "api_key", "reset_password_key", "last_active", "last_login", "last_ip"}
+# Products, suppliers, customers and batches belong to every location, so every manager sees them. Accounts do not.
+PEOPLE = ("User", "Location Assignment")
 VERBS = {"after_insert": "Created", "on_submit": "Confirmed", "on_cancel": "Cancelled", "on_trash": "Deleted", "on_update": "Changed", "on_update_after_submit": "Changed"}
 
 
@@ -93,14 +95,16 @@ def query_conditions(user=None):
 		return ""
 	if not places:
 		return "1 = 0"
-	return "`tabAudit Entry`.warehouse in ({})".format(", ".join(frappe.db.escape(p) for p in sorted(places)))
+	here = ", ".join(frappe.db.escape(p) for p in sorted(places))
+	people = ", ".join(frappe.db.escape(d) for d in PEOPLE)
+	return f"(`tabAudit Entry`.warehouse in ({here}) or (ifnull(`tabAudit Entry`.warehouse, '') = '' and `tabAudit Entry`.reference_doctype not in ({people})))"
 
 
 def has_permission(doc, ptype=None, user=None, **_kwargs):
 	if ptype and ptype not in ("read", "select", "report", "export", "print", "email"):
 		return False
 	places = permitted_locations((MANAGER, ADMIN), user)
-	return places is None or doc.warehouse in places
+	return places is None or (doc.warehouse in places if doc.warehouse else bool(places) and doc.reference_doctype not in PEOPLE)
 
 
 # ------------------------------------------------------------------ refused requests

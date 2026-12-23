@@ -7,7 +7,7 @@ from frappe import _
 from frappe.utils import cint, cstr, flt, format_datetime, formatdate, get_datetime, now_datetime
 
 from fdirt import orders, stock
-from fdirt.access import MANAGER, can, can_see_contacts, location_name, require
+from fdirt.access import MANAGER, can, can_see_contacts, can_see_customers, hide_customers, location_name, require
 from fdirt.services import already_done, finish, refresh_batch, required, valid_location
 from fdirt.stock import fmt
 
@@ -80,13 +80,15 @@ def _tell_managers(issue):
 
 
 @frappe.whitelist(methods=["POST"])
-def decide_issue(issue=None, decision=None, reason=None, warehouse=None, request_id=None):
-	"""FR-068, FR-070, FR-092: a manager confirms the recall or clears the batch."""
+def decide_issue(issue=None, decision=None, reason=None, warehouse=None, evidence=None, request_id=None):
+	"""FR-068, FR-070, FR-092: a manager confirms the recall or clears the batch. Clearing it needs evidence (FR-035)."""
 	required({_("Issue"): issue, _("Decision"): decision, _("Reason"): reason})
 	doc = frappe.get_doc("Batch Issue", issue)
 	require("decide_recall")
 	if decision not in ("Confirm Recall", "Clear"):
 		frappe.throw(_("Choose to confirm the recall or clear the batch."))
+	if decision == "Clear":
+		required({_("Evidence that the batch is safe"): evidence})
 	stock.lock()
 	if done := already_done("decide_issue", request_id):
 		return done
@@ -94,7 +96,7 @@ def decide_issue(issue=None, decision=None, reason=None, warehouse=None, request
 	if doc.status not in ("Suspected", "Pending Attention"):
 		frappe.throw(_("{0} is already {1}.").format(doc.name, _(doc.status)))
 	doc.update({
-		"decision": decision, "decision_reason": reason, "decided_by": frappe.session.user, "decided_on": now_datetime(),
+		"decision": decision, "decision_reason": reason, "evidence": evidence, "decided_by": frappe.session.user, "decided_on": now_datetime(),
 		"decision_location": valid_location(warehouse) if warehouse else doc.warehouse,
 	})
 	if decision == "Clear":
@@ -199,7 +201,7 @@ def gather(batch):
 		row.update(customer=o.customer, customer_name=o.customer_name, order_status=o.fdirt_status, delivery_date=o.delivery_date, reallocate=bool(block))
 		outstanding.append(row)
 	issues = frappe.get_all("Batch Issue", filters={"batch": batch}, order_by="creation",
-		fields=["name", "status", "hold_status", "warehouse", "reason", "raised_by", "raised_on", "decision", "decided_by", "decided_on", "decision_reason", "decision_location"])
+		fields=["name", "status", "hold_status", "warehouse", "reason", "raised_by", "raised_on", "decision", "decided_by", "decided_on", "decision_reason", "decision_location", "evidence"])
 	reversals = frappe.get_all("Recall Reversal", filters={"batch": batch}, order_by="creation", fields=["name", "batch_issue", "reversed_by", "reversed_on", "review", "reason"])
 	notes = frappe.get_all("Investigation Note", filters={"batch": batch, "archived": 0}, order_by="creation", fields=["name", "note", "noted_by", "noted_on"])
 	local = frappe.get_all("Stock Hold", filters={"batch": batch}, order_by="creation", fields=["name", "warehouse", "qty", "whole_location", "hold_type", "status", "reason", "raised_by", "outcome_reason"])
@@ -266,6 +268,9 @@ def trace(batch=None):
 	contacts = _contacts({x.customer for x in data.supplied} | {x.customer for x in data.outstanding}) if can_see_contacts() else {}
 	for x in (*data.supplied, *data.outstanding):
 		x.phone = contacts.get(x.customer, "")
+	if not can_see_customers():
+		for rows in (data.supplied, data.outstanding, data.movements):
+			hide_customers(rows)
 	data.can = {a: can(a) for a in ("flag", "decide_recall", "reverse_recall", "note", "report", "archive", "release_hold", "remove_stock", "correct_dates", "hold_stock")}
 	data.sees_contacts = can_see_contacts()
 	return data
@@ -278,12 +283,22 @@ def _contacts(customers):
 
 
 @frappe.whitelist(methods=["POST"])
-def add_note(batch=None, note=None):
-	"""FR-077."""
+def add_note(batch=None, note=None, report=None):
+	"""FR-077. A note made while reviewing a draft report also goes into that draft (UC-08)."""
 	require("note")
+	draft = frappe.get_doc("Recall Report", report) if report else None
+	batch = draft.batch if draft else batch
 	required({_("Batch"): batch, _("Note"): note})
 	stock.batch_info(batch)
+	if draft and (draft.status != "Draft" or draft.archived):
+		frappe.throw(_("{0} is finished, so notes can't be added to it. Make a new report.").format(draft.name))
 	doc = frappe.get_doc({"doctype": "Investigation Note", "batch": batch, "note": note, "noted_by": frappe.session.user, "noted_on": now_datetime()}).insert(ignore_permissions=True)
+	if draft:
+		data = json.loads(draft.snapshot)
+		who = stock.user_names({doc.noted_by}).get(doc.noted_by, doc.noted_by)
+		data["notes"].append({"name": doc.name, "note": note, "noted_by": doc.noted_by, "noted_by_name": who, "noted_on": str(doc.noted_on)})
+		draft.snapshot = frappe.as_json(data)
+		draft.save(ignore_permissions=True)
 	return {"name": doc.name, "message": _("Note saved.")}
 
 

@@ -247,6 +247,7 @@ frappe.provide("fdirt");
 				{ fieldtype: "Select", fieldname: "decision", label: __("Decision"), reqd: 1, options: [{ value: "", label: "" }, { value: "Confirm Recall", label: __("Confirm the recall") }, { value: "Clear", label: __("Clear the batch") }] },
 				place("warehouse", __("Where you decided"), true, { reqd: 0 }),
 				text("reason", __("Reason")),
+				text("evidence", __("Evidence that it is safe"), { reqd: 0, depends_on: "eval:doc.decision=='Clear'", mandatory_depends_on: "eval:doc.decision=='Clear'", description: __("For example a lab result, photo or inspection reference.") }),
 			],
 		});
 
@@ -276,8 +277,8 @@ frappe.provide("fdirt");
 			],
 		});
 
-	fdirt.note = (name, done) =>
-		fdirt.ask({ title: __("Add an investigation note"), label: __("Save note"), method: "recall.add_note", args: { batch: name }, done, fields: [text("note", __("Note"))] });
+	fdirt.note = (name, done, report) =>
+		fdirt.ask({ title: __("Add an investigation note"), label: __("Save note"), method: "recall.add_note", args: { batch: name, report }, done, fields: [text("note", __("Note"))] });
 
 	fdirt.report = (name, done) => frappe.call({ method: "fdirt.recall.generate_report", args: { batch: name }, freeze: true }).then((r) => {
 		done && done();

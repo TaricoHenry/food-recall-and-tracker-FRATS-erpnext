@@ -5,7 +5,7 @@ from frappe.utils import add_days, flt, getdate, today
 
 from fdirt import orders, stock
 from fdirt import access
-from fdirt.access import ACTIONS, can, location_name, permitted_locations, require
+from fdirt.access import ACTIONS, can, can_see_customers, hide_customers, location_name, permitted_locations, require
 from fdirt.services import open_transfers
 
 
@@ -52,7 +52,7 @@ def stock_board(warehouse=None, text=None):
 	mine = permitted_locations()
 	return {
 		"rows": [{f: r.get(f) for f in fields} for r in rows],
-		"totals": {f: flt(sum(r[f] for r in rows), 3) for f in ("on_hand", "held", "reserved", "available")},
+		"totals": location_totals(rows),
 		"transfers": [t for t in open_transfers(mine) if not warehouse or warehouse in (t.fdirt_to, t.fdirt_from)],
 		"holds": [
 			dict(h, location=location_name(h.warehouse))
@@ -61,10 +61,22 @@ def stock_board(warehouse=None, text=None):
 	}
 
 
+def location_totals(rows):
+	"""One line for each product at each location: the sum of its batches there (FR-024)."""
+	found = {}
+	for r in rows:
+		t = found.setdefault((r.location, r.item), frappe._dict(location=r.location, item=r.item, item_name=r.item_name, stock_uom=r.stock_uom, batches=0, on_hand=0, held=0, reserved=0, available=0))
+		t.batches += 1
+		for f in ("on_hand", "held", "reserved", "available"):
+			t[f] = flt(t[f] + r[f], 3)
+	return sorted(found.values(), key=lambda t: (t.location, t.item_name))
+
+
 @frappe.whitelist()
 def movement_history(batch=None, warehouse=None):
 	require("view_stock")
-	return stock.movements(batch=batch, warehouse=warehouse)
+	rows = stock.movements(batch=batch, warehouse=warehouse)
+	return rows if can_see_customers() else hide_customers(rows)
 
 
 @frappe.whitelist()
@@ -82,6 +94,8 @@ def dashboard():
 		entry["held"] += 1 if r.held else 0
 		entry["available"] += 1 if r.available else 0
 	needs = orders.orders_needing_stock(mine)
+	if not can_see_customers():
+		hide_customers(needs)
 	issues = frappe.get_all("Batch Issue", filters={"status": ("in", stock.OPEN_ISSUE)}, fields=["name", "batch", "supplier_batch_code", "item_name", "status", "hold_status", "warehouse", "reason", "raised_on"], order_by="creation desc")
 	for i in issues:
 		i.location = location_name(i.warehouse)

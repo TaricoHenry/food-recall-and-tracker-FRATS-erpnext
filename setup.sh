@@ -11,6 +11,7 @@ if [ ! -f .env ]; then
   echo "Made .env with new random passwords."
 fi
 set -a; . ./.env; set +a
+scripts/certificate.sh
 docker compose build backend
 docker compose up -d --wait db redis
 run() { docker compose run --rm -T -e SITE_NAME -e DB_ROOT_PASSWORD -e ADMIN_PASSWORD -e DEMO_PASSWORD -v "$PWD/scripts:/scripts:ro" backend "$@"; }
@@ -22,9 +23,10 @@ docker compose restart backend worker websocket >/dev/null 2>&1
 docker compose restart web >/dev/null 2>&1
 printf 'Waiting for the web page'
 for _ in $(seq 60); do
-  if curl -fs -o /dev/null "http://localhost:$WEB_PORT/login"; then echo; break; fi
+  if curl -fsk -o /dev/null "https://127.0.0.1:$WEB_PORT/login"; then echo; break; fi
   printf .; sleep 2
 done
-curl -fs -o /dev/null "http://localhost:$WEB_PORT/login" || { echo; echo "It did not start. Look at: docker compose logs backend web"; exit 1; }
-echo "Ready: http://localhost:$WEB_PORT"
+curl -fsk -o /dev/null "https://127.0.0.1:$WEB_PORT/login" || { echo; echo "It did not start. Look at: docker compose logs backend web"; exit 1; }
+echo "Ready: https://127.0.0.1:$WEB_PORT"
+[ ! -f certs/self-signed ] || echo "Your browser will warn that it does not know the certificate. It was made on this computer: choose Advanced, then continue."
 echo "Sign in as manager@fdirt.example. The password is DEMO_PASSWORD in the .env file."

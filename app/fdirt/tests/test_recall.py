@@ -28,7 +28,7 @@ class TestCase3(Case):
 			self.dispatch(order, batch, 1)
 		# Authorised staff clear it; the issue stays in the history.
 		with self.as_role("GFD Manager"):
-			recall.decide_issue(issue=issue.name, decision="Clear", reason="Outer box only", request_id=self.rid())
+			recall.decide_issue(issue=issue.name, decision="Clear", reason="Outer box only", evidence="Photo 12", request_id=self.rid())
 		self.dispatch(order, batch, 1)
 		self.assertEqual(frappe.db.get_value("Batch Issue", issue.name, "status"), "Cleared")
 
@@ -67,7 +67,7 @@ class Recalls(Case):
 		for role in ("GFD Warehouse Staff", "GFD Order Staff", "GFD Recall Officer", "GFD Executive", "GFD Administrator"):
 			for decision in ("Confirm Recall", "Clear"):
 				with self.as_role(role), self.refused("not allowed"):
-					recall.decide_issue(issue=issue, decision=decision, reason="x", request_id=self.rid())
+					recall.decide_issue(issue=issue, decision=decision, reason="x", evidence="y", request_id=self.rid())
 		with self.as_role("GFD Manager", LIN) as boss:
 			recall.decide_issue(issue=issue, decision="Confirm Recall", reason="Lab result", warehouse=LIN, request_id=self.rid())
 		doc = frappe.get_doc("Batch Issue", issue)

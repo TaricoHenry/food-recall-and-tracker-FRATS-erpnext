@@ -6,7 +6,7 @@
  "actions": [],
  "links": [],
  "creation": "2026-12-22 12:00:00",
- "modified": "2026-12-22 12:00:00",
+ "modified": "2026-12-23 13:00:00",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "field_order": [
@@ -32,6 +32,7 @@
   "cb3",
   "decision_location",
   "decision_reason",
+  "evidence",
   "request_id"
  ],
  "fields": [
@@ -182,6 +183,12 @@
    "fieldname": "decision_reason",
    "fieldtype": "Small Text",
    "label": "Decision reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "evidence",
+   "fieldtype": "Small Text",
+   "label": "Evidence",
    "read_only": 1
   },
   {

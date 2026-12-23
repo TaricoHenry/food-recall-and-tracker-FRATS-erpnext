@@ -23,6 +23,13 @@ def before_validate(doc, method=None):
 	doc.company = doc.company or stock.company()
 	doc.reserve_stock = 0
 	doc.order_type = "Sales"
+	if doc.docstatus == 0 or doc.is_new():
+		missing = [label for label, value in ((_("Customer"), doc.customer), (_("Requested delivery date"), doc.delivery_date)) if not value]
+		missing += [_("Product line")] if not doc.items else []
+		# Ask here: ERPNext would fill in a warehouse of its own that GFD does not use.
+		missing += [_("Location")] if any(not (row.warehouse or doc.set_warehouse) for row in doc.items) else []
+		if missing:
+			frappe.throw(_("Missing: {0}").format(", ".join(missing)), frappe.MandatoryError)
 	for row in doc.items:
 		row.reserve_stock = 0
 		row.warehouse = row.warehouse or doc.set_warehouse
@@ -32,14 +39,7 @@ def before_validate(doc, method=None):
 
 
 def validate(doc, method=None):
-	if doc.docstatus == 0 or doc.is_new():
-		missing = [label for label, value in ((_("Customer"), doc.customer), (_("Requested delivery date"), doc.delivery_date)) if not value]
-		missing += [_("Product line")] if not doc.items else []
-		if missing:
-			frappe.throw(_("Missing: {0}").format(", ".join(missing)), frappe.MandatoryError)
 	for row in doc.items:
-		if not row.warehouse:
-			frappe.throw(_("Choose a location for {0}.").format(row.item_name or row.item_code), frappe.MandatoryError)
 		if not frappe.db.get_value("Warehouse", row.warehouse, "fdirt_location"):
 			frappe.throw(_("{0} can't supply orders.").format(location_name(row.warehouse)))
 		require("order", row.warehouse)
@@ -58,11 +58,13 @@ def before_submit(doc, method=None):
 		if key not in left:
 			left[key] = sum(r.available for r in stock.eligible(*key))
 		if left[key] <= 0:
-			frappe.throw(
-				_("{0} is not available at {1}, so the order can't be confirmed. You asked for {2}. Change the line, or keep the order as a draft.").format(
-					row.item_name or row.item_code, location_name(row.warehouse), fmt(row.qty)),
-				title=_("No stock available"),
-			)
+			message = _("{0} is not available at {1}, so the order can't be confirmed. You asked for {2}. Change the line, or keep the order as a draft.").format(
+				row.item_name or row.item_code, location_name(row.warehouse), fmt(row.qty))
+			# NFR-S3: say which batches are there and why they can't be used.
+			blocked = [f"{p.batch} ({p.code}): {_(p.status)}, {p.why}" for p in stock.positions(None, [row.item_code], [row.warehouse]) if p.status != stock.AVAILABLE]
+			if blocked:
+				message += " " + _("Stock here that can't be used: {0}.").format("; ".join(blocked))
+			frappe.throw(message, title=_("No stock available"))
 		left[key] -= min(left[key], flt(row.qty))
 
 

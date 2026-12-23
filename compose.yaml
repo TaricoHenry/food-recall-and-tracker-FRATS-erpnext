@@ -58,6 +58,8 @@ services:
       # 16 requests at once. Enough for 70 people; see docs/technical-notes.md.
       GUNICORN_WORKERS: "4"
       GUNICORN_THREADS: "4"
+      # Only our web server can reach this port, so believe it when it says the browser used HTTPS.
+      FORWARDED_ALLOW_IPS: "*"
 
   worker:
     <<: *app
@@ -77,6 +79,11 @@ services:
       FRAPPE_SITE_NAME_HEADER: ${SITE_NAME:-fdirt.localhost}
       PROXY_READ_TIMEOUT: "120"
       CLIENT_MAX_BODY_SIZE: 20m
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - logs:/home/frappe/frappe-bench/logs
+      - { type: bind, source: ./app, target: /home/frappe/frappe-bench/apps/fdirt }
+      - { type: bind, source: ./certs, target: /certs, read_only: true }
     ports: ["127.0.0.1:${WEB_PORT:-8003}:8080"]
     depends_on: [backend, websocket]
 

@@ -120,5 +120,23 @@ def can_see_contacts(user=None):
 	return is_superuser(user) or bool(set(frappe.get_roles(user)) & set(CONTACT_ROLES))
 
 
+def can_see_customers():
+	return is_superuser() or bool(frappe.has_permission("Customer", "read"))
+
+
+def hide_customers(rows):
+	"""FR-091: warehouse staff see that a customer was supplied, but not which one."""
+	for r in rows:
+		if r.get("customer_name"):
+			r["customer_name"] = _("Hidden")
+		if r.get("customer"):
+			r["customer"] = _("Hidden")
+		if r.get("kind") == "Dispatch":
+			r["destination"] = _("Customer")
+		elif r.get("kind") == "Customer Return":
+			r["origin"] = _("Customer")
+	return rows
+
+
 def location_name(warehouse):
 	return frappe.get_cached_value("Warehouse", warehouse, "warehouse_name") or warehouse

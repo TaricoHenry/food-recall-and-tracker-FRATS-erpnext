@@ -4,7 +4,8 @@ frappe.ui.form.on("Recall Report", {
 		frm.disable_save();
 		fdirt.get("recall.view_report", { report: frm.doc.name }).then((html) => frm.get_field("preview").$wrapper.html(`<div class="fdirt-report">${html}</div>`));
 		if (frm.doc.status === "Draft" && !frm.doc.archived && fdirt.can("report")) {
-			frm.set_intro(__("Check this draft against the records, then confirm it."), "blue");
+			frm.set_intro(__("Check this draft against the records and add notes if you need to, then confirm it."), "blue");
+			frm.add_custom_button(__("Add note"), () => fdirt.note(frm.doc.batch, () => frm.reload_doc(), frm.doc.name));
 			frm.add_custom_button(__("Confirm report"), () => frappe.call({ method: "fdirt.recall.confirm_report", args: { report: frm.doc.name }, freeze: true }).then(() => frm.reload_doc())).removeClass("btn-default").addClass("btn-primary");
 		}
 		frm.add_custom_button(__("Export PDF"), () => fdirt_pdf(frm));

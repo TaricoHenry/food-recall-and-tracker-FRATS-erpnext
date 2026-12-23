@@ -16,8 +16,10 @@ app_include_js = ["/assets/fdirt/js/fdirt.js"]
 app_include_css = ["/assets/fdirt/css/fdirt.css"]
 doctype_js = {"Sales Order": "public/js/sales_order.js", "Item": "public/js/item.js", "Batch": "public/js/batch.js"}
 doctype_list_js = {"Sales Order": "public/js/sales_order_list.js", **{d: "public/js/lists.js" for d in ("Batch", "Delivery Note", "Purchase Receipt", "Stock Entry")}}
+# Reports remember who made them; exports say so in the file (FR-085, FR-087).
+_reports = {"frappe.desk.query_report.run": "fdirt.reports.run", "frappe.desk.query_report.export_query": "fdirt.reports.export_query"}
 # ERPNext's own ways to close, hold or edit a confirmed order skip our checks.
-override_whitelisted_methods = {
+override_whitelisted_methods = _reports | {
 	method: "fdirt.guards.use_our_buttons"
 	for method in (
 		"erpnext.selling.doctype.sales_order.sales_order.update_status",

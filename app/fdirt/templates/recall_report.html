@@ -53,9 +53,9 @@
 {% else %}<p class="gap">Missing. No movement records exist for this batch.</p>{% endif %}
 
 <h2>Customers and orders already supplied</h2>
-{% if d.supplied %}<div class="scroll"><table><thead><tr><th>Customer</th><th>Order</th><th>Dispatch</th><th>Date</th><th>From</th><th class="n">Supplied</th><th class="n">Returned</th></tr></thead><tbody>
-{% for x in d.supplied %}<tr><td>{{ na(x.customer_name) }}</td><td>{{ na(x.order) }}</td><td>{{ x.dispatch | e }}</td><td>{{ day(x.dispatched_on) }}</td><td>{{ x.location | e }}</td><td class="n">{{ fmt(x.qty) }}</td><td class="n">{{ fmt(x.returned or 0) }}</td></tr>{% endfor %}
-<tr><td colspan="5"><b>{{ d.customers }} customer{{ "" if d.customers == 1 else "s" }}</b></td><td class="n"><b>{{ fmt(d.total_supplied) }}</b></td><td></td></tr></tbody></table></div>
+{% if d.supplied %}<div class="scroll"><table><thead><tr><th>Customer</th><th>Order</th><th>Order status</th><th>Dispatch</th><th>Date</th><th>From</th><th class="n">Supplied</th><th class="n">Returned</th></tr></thead><tbody>
+{% for x in d.supplied %}<tr><td>{{ na(x.customer_name) }}</td><td>{{ na(x.order) }}</td><td>{{ na(x.order_status) }}</td><td>{{ x.dispatch | e }}</td><td>{{ day(x.dispatched_on) }}</td><td>{{ x.location | e }}</td><td class="n">{{ fmt(x.qty) }}</td><td class="n">{{ fmt(x.returned or 0) }}</td></tr>{% endfor %}
+<tr><td colspan="6"><b>{{ d.customers }} customer{{ "" if d.customers == 1 else "s" }}</b></td><td class="n"><b>{{ fmt(d.total_supplied) }}</b></td><td></td></tr></tbody></table></div>
 {% else %}<p>No dispatch of this batch is recorded.{% if d.missing %} Records are missing, so customers may still have received it.{% endif %}</p>{% endif %}
 
 <h2>Open orders reserved against this batch</h2>
@@ -71,7 +71,7 @@
 <h2>Issue, decision and investigation</h2>
 {% if d.issues or d.holds or d.notes %}
 {% for x in d.issues %}<p><b>{{ x.name | e }}: {{ x.status | e }}.</b> Flagged at {{ x.location | e }} by {{ (x.raised_by_name or "") | e }} on {{ moment(x.raised_on) }}. Reason: {{ x.reason | e }}
-{% if x.decision %}<br>{{ x.decision | e }} by {{ (x.decided_by_name or "") | e }} on {{ moment(x.decided_on) }}. Reason: {{ x.decision_reason | e }}{% endif %}</p>{% endfor %}
+{% if x.decision %}<br>{{ x.decision | e }} by {{ (x.decided_by_name or "") | e }} on {{ moment(x.decided_on) }}. Reason: {{ x.decision_reason | e }}{% if x.evidence %} Evidence: {{ x.evidence | e }}{% endif %}{% endif %}</p>{% endfor %}
 {% for x in d.reversals %}<p><b>{{ x.name | e }}: recall {{ x.batch_issue | e }} reversed</b> by {{ x.reversed_by_name | e }} on {{ moment(x.reversed_on) }}. Review: {{ x.review | e }} Reason: {{ x.reason | e }}</p>{% endfor %}
 {% for x in d.holds %}<p>{{ x.name | e }}: {{ x.hold_type | e }} at {{ x.location | e }}, {{ "all stock there" if x.whole_location else fmt(x.qty) }} ({{ x.status | e }}). Reason: {{ x.reason | e }}</p>{% endfor %}
 {% for x in d.notes %}<p>Note by {{ x.noted_by_name | e }} on {{ moment(x.noted_on) }}: {{ x.note | e }}</p>{% endfor %}

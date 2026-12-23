@@ -207,7 +207,7 @@ class Orders(Case):
 			frappe.get_doc("Stock Reservation Entry", booking).cancel()
 		hooks = frappe.get_hooks("override_whitelisted_methods")
 		for method, ours in hooks.items():
-			if ours[-1].startswith("fdirt."):
+			if ours[-1] == "fdirt.guards.use_our_buttons":
 				self.assertTrue(callable(frappe.get_attr(method)), method)
 				with self.refused("Use the buttons", error=frappe.PermissionError):
 					frappe.get_attr(ours[-1])()

@@ -23,9 +23,17 @@ frappe.pages["stock-board"].on_page_load = (wrapper) => {
 	};
 
 	function draw(d) {
-		const t = d.totals;
 		const parts = [
-			section(__("Stock by location"), table([
+			section(__("Totals by location and product"), table([
+				[__("Location"), (r) => esc(r.location)],
+				[__("Product"), (r) => `${esc(r.item_name)}<div class="text-muted">${esc(r.item)}</div>`],
+				[__("Batches"), (r) => r.batches, "n"],
+				[__("On hand"), (r) => `${num(r.on_hand)} ${esc(r.stock_uom)}`, "n"],
+				[__("Held"), (r) => num(r.held), "n"],
+				[__("Reserved"), (r) => num(r.reserved), "n"],
+				[__("Available"), (r) => `<b>${num(r.available)}</b>`, "n"],
+			], d.totals, __("No stock matches."))),
+			section(__("Stock by batch"), table([
 				[__("Product"), (r) => `${esc(r.item_name)}<div class="text-muted">${esc(r.item)}</div>`],
 				[__("Batch"), (r) => `${can("trace") ? trace_link(r.batch) : esc(r.batch)}<div class="text-muted">${esc(r.code)}</div>`],
 				[__("Location"), (r) => esc(r.location)],
