@@ -1,0 +1,230 @@
+{
+ "doctype": "DocType",
+ "name": "Stock Hold",
+ "module": "FDIRT",
+ "engine": "InnoDB",
+ "actions": [],
+ "links": [],
+ "creation": "2026-12-22 12:00:00",
+ "modified": "2026-12-22 12:00:00",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "field_order": [
+  "batch",
+  "item",
+  "warehouse",
+  "whole_location",
+  "qty",
+  "cb",
+  "hold_type",
+  "status",
+  "raised_by",
+  "raised_on",
+  "sb",
+  "reason",
+  "source_document",
+  "sb2",
+  "closed_by",
+  "closed_on",
+  "stock_entry",
+  "cb2",
+  "outcome_reason",
+  "evidence"
+ ],
+ "fields": [
+  {
+   "fieldname": "batch",
+   "fieldtype": "Link",
+   "label": "Batch",
+   "options": "Batch",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Product",
+   "options": "Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "label": "Location",
+   "options": "Warehouse",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "whole_location",
+   "fieldtype": "Check",
+   "label": "Everything at this location",
+   "read_only": 1
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "label": "Quantity",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "hold_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Quarantined\nDamaged\nUnsafe\nUnder Investigation\nReturned",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nReleased\nDisposed\nReturned to Supplier\nMoved",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "raised_by",
+   "fieldtype": "Link",
+   "label": "Raised by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "raised_on",
+   "fieldtype": "Datetime",
+   "label": "Raised on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_document",
+   "fieldtype": "Data",
+   "label": "Source",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb2",
+   "fieldtype": "Section Break",
+   "label": "Outcome"
+  },
+  {
+   "fieldname": "closed_by",
+   "fieldtype": "Link",
+   "label": "Decided by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "closed_on",
+   "fieldtype": "Datetime",
+   "label": "Decided on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stock_entry",
+   "fieldtype": "Link",
+   "label": "Stock movement",
+   "options": "Stock Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "outcome_reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "evidence",
+   "fieldtype": "Small Text",
+   "label": "Evidence",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "GFD Warehouse Staff",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 0
+  },
+  {
+   "role": "GFD Order Staff",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 0
+  },
+  {
+   "role": "GFD Recall Officer",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  },
+  {
+   "role": "GFD Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  },
+  {
+   "role": "GFD Executive",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  },
+  {
+   "role": "GFD Administrator",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "index_web_pages_for_search": 0,
+ "description": "Stock that is counted but not available: quarantined, damaged, returned or being looked into.",
+ "autoname": "HOLD-.####",
+ "naming_rule": "Expression (old style)",
+ "title_field": "batch",
+ "search_fields": "batch,warehouse,status"
+}

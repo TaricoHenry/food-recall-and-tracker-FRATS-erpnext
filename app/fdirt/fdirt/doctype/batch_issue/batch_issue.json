@@ -1,0 +1,253 @@
+{
+ "doctype": "DocType",
+ "name": "Batch Issue",
+ "module": "FDIRT",
+ "engine": "InnoDB",
+ "actions": [],
+ "links": [],
+ "creation": "2026-12-22 12:00:00",
+ "modified": "2026-12-22 12:00:00",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "field_order": [
+  "batch",
+  "supplier_batch_code",
+  "item",
+  "item_name",
+  "supplier",
+  "cb1",
+  "status",
+  "hold_status",
+  "warehouse",
+  "raised_by",
+  "raised_on",
+  "sb1",
+  "reason",
+  "sb2",
+  "locations",
+  "sb3",
+  "decision",
+  "decided_by",
+  "decided_on",
+  "cb3",
+  "decision_location",
+  "decision_reason",
+  "request_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "batch",
+   "fieldtype": "Link",
+   "label": "Batch",
+   "options": "Batch",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "supplier_batch_code",
+   "fieldtype": "Data",
+   "label": "Supplier batch code",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Product",
+   "options": "Item",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Product name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Suspected\nPending Attention\nConfirmed Recall\nCleared\nReversed",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "hold_status",
+   "fieldtype": "Select",
+   "label": "Hold status",
+   "options": "Held Everywhere\nPending Attention\nLifted",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "label": "Location of occurrence",
+   "options": "Warehouse",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "raised_by",
+   "fieldtype": "Link",
+   "label": "Raised by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "raised_on",
+   "fieldtype": "Datetime",
+   "label": "Raised on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb1",
+   "fieldtype": "Section Break",
+   "label": "Reason"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb2",
+   "fieldtype": "Section Break",
+   "label": "Locations held"
+  },
+  {
+   "fieldname": "locations",
+   "fieldtype": "Table",
+   "label": "Locations",
+   "options": "Batch Issue Location",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb3",
+   "fieldtype": "Section Break",
+   "label": "Decision"
+  },
+  {
+   "fieldname": "decision",
+   "fieldtype": "Select",
+   "label": "Decision",
+   "options": "\nConfirm Recall\nClear",
+   "read_only": 1
+  },
+  {
+   "fieldname": "decided_by",
+   "fieldtype": "Link",
+   "label": "Decided by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "decided_on",
+   "fieldtype": "Datetime",
+   "label": "Decided on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "decision_location",
+   "fieldtype": "Link",
+   "label": "Decided at location",
+   "options": "Warehouse",
+   "read_only": 1
+  },
+  {
+   "fieldname": "decision_reason",
+   "fieldtype": "Small Text",
+   "label": "Decision reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "request_id",
+   "fieldtype": "Data",
+   "label": "Request ID",
+   "hidden": 1,
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "GFD Warehouse Staff",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 0
+  },
+  {
+   "role": "GFD Order Staff",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 0
+  },
+  {
+   "role": "GFD Recall Officer",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  },
+  {
+   "role": "GFD Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  },
+  {
+   "role": "GFD Executive",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  },
+  {
+   "role": "GFD Administrator",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "index_web_pages_for_search": 0,
+ "description": "A suspected problem with a batch, and what was decided about it.",
+ "autoname": "ISSUE-.####",
+ "naming_rule": "Expression (old style)",
+ "title_field": "batch",
+ "search_fields": "batch,supplier_batch_code,status"
+}

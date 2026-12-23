@@ -1,0 +1,86 @@
+name: fdirt-erpnext
+
+x-app: &app
+  image: fdirt-erpnext:local
+  build: .
+  restart: unless-stopped
+  environment: &env
+    TZ: America/Guyana
+    PYTHONDONTWRITEBYTECODE: "1"
+  volumes:
+    - sites:/home/frappe/frappe-bench/sites
+    - logs:/home/frappe/frappe-bench/logs
+    # Live code: edit ./app, then `docker compose restart backend worker web`.
+    - type: bind
+      source: ./app
+      target: /home/frappe/frappe-bench/apps/fdirt
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      # Each statement sees what others just saved; fdirt.stock.lock relies on this.
+      - --transaction-isolation=READ-COMMITTED
+      - --innodb-buffer-pool-size=384M
+      - --max-connections=200
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?run ./setup.sh first}
+      TZ: America/Guyana
+    volumes: ["db:/var/lib/mysql"]
+    ports: ["127.0.0.1:${DB_PORT:-3313}:3306"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  redis:
+    image: redis:7.4.5-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--maxmemory", "128mb", "--maxmemory-policy", "volatile-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    <<: *app
+    environment:
+      <<: *env
+      # 16 requests at once. Enough for 70 people; see docs/technical-notes.md.
+      GUNICORN_WORKERS: "4"
+      GUNICORN_THREADS: "4"
+
+  worker:
+    <<: *app
+    command: ["bash", "-c", "bench schedule & exec bench worker --queue long,default,short"]
+
+  websocket:
+    <<: *app
+    command: ["node", "/home/frappe/frappe-bench/apps/frappe/socketio.js"]
+
+  web:
+    <<: *app
+    command: ["nginx-entrypoint.sh"]
+    environment:
+      <<: *env
+      BACKEND: backend:8000
+      SOCKETIO: websocket:9000
+      FRAPPE_SITE_NAME_HEADER: ${SITE_NAME:-fdirt.localhost}
+      PROXY_READ_TIMEOUT: "120"
+      CLIENT_MAX_BODY_SIZE: 20m
+    ports: ["127.0.0.1:${WEB_PORT:-8003}:8080"]
+    depends_on: [backend, websocket]
+
+volumes:
+  db:
+  sites:
+  logs:

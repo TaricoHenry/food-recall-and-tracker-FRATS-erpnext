@@ -1,0 +1,121 @@
+{
+ "doctype": "DocType",
+ "name": "Recall Reversal",
+ "module": "FDIRT",
+ "engine": "InnoDB",
+ "actions": [],
+ "links": [],
+ "creation": "2026-12-22 12:00:00",
+ "modified": "2026-12-22 12:00:00",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "field_order": [
+  "batch_issue",
+  "batch",
+  "cb",
+  "reversed_by",
+  "reversed_on",
+  "sb",
+  "review",
+  "reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "batch_issue",
+   "fieldtype": "Link",
+   "label": "Recall",
+   "options": "Batch Issue",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "batch",
+   "fieldtype": "Link",
+   "label": "Batch",
+   "options": "Batch",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "cb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reversed_by",
+   "fieldtype": "Link",
+   "label": "Reversed by",
+   "options": "User",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "reversed_on",
+   "fieldtype": "Datetime",
+   "label": "Reversed on",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sb",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "review",
+   "fieldtype": "Small Text",
+   "label": "Review of the affected stock",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "reqd": 1,
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "GFD Recall Officer",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  },
+  {
+   "role": "GFD Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  },
+  {
+   "role": "GFD Administrator",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  },
+  {
+   "role": "GFD Executive",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "index_web_pages_for_search": 0,
+ "description": "",
+ "autoname": "REV-.####",
+ "naming_rule": "Expression (old style)",
+ "title_field": "batch"
+}

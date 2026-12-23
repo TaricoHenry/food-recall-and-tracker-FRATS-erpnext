@@ -1,0 +1,115 @@
+{
+ "doctype": "DocType",
+ "name": "Investigation Note",
+ "module": "FDIRT",
+ "engine": "InnoDB",
+ "actions": [],
+ "links": [],
+ "creation": "2026-12-22 12:00:00",
+ "modified": "2026-12-22 12:00:00",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "field_order": [
+  "batch",
+  "note",
+  "cb",
+  "noted_by",
+  "noted_on",
+  "archived",
+  "archived_by",
+  "archived_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "batch",
+   "fieldtype": "Link",
+   "label": "Batch",
+   "options": "Batch",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Text",
+   "label": "Note",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "noted_by",
+   "fieldtype": "Link",
+   "label": "Noted by",
+   "options": "User",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "noted_on",
+   "fieldtype": "Datetime",
+   "label": "Noted on",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "archived",
+   "fieldtype": "Check",
+   "label": "Archived",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "archived_by",
+   "fieldtype": "Link",
+   "label": "Archived by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "archived_on",
+   "fieldtype": "Datetime",
+   "label": "Archived on",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "GFD Recall Officer",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  },
+  {
+   "role": "GFD Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  },
+  {
+   "role": "GFD Administrator",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "index_web_pages_for_search": 0,
+ "description": "",
+ "autoname": "NOTE-.####",
+ "naming_rule": "Expression (old style)",
+ "title_field": "batch"
+}

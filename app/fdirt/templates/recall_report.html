@@ -1,0 +1,80 @@
+{%- macro na(v, words="Not recorded") -%}{% if v %}{{ v | e }}{% else %}<span class="gap">{{ words }}</span>{% endif %}{%- endmacro -%}
+{%- macro status(s) -%}<span class="st {{ 'ok' if s == 'Available' else 'mid' if s == 'In Transit' else 'bad' }}">{{ s | e }}</span>{%- endmacro -%}
+{%- set b = d.batch -%}
+{% if for_pdf %}<!DOCTYPE html><html><head><meta charset="utf-8"><title>{{ doc.name | e }}</title>{% endif %}
+<style>
+.rr { font-family: Helvetica, Arial, sans-serif; color: #1c2522; font-size: {{ "10pt" if for_pdf else "13px" }}; line-height: 1.45; background: #fff; }
+.rr h1 { font-size: 1.7em; margin: 0 0 2px; font-weight: 700; color: #1c2522; }
+.rr h2 { font-size: 1.15em; margin: 22px 0 6px; padding-bottom: 4px; border-bottom: 1.5px solid #1f6b52; font-weight: 700; color: #1c2522; }
+.rr table { width: 100%; border-collapse: collapse; margin: 0; }
+.rr thead { display: table-header-group; }
+.rr tr { page-break-inside: avoid; }
+.rr th { text-align: left; font-weight: 600; color: #4d5a55; padding: 5px 8px 5px 0; border-bottom: 1px solid #b9c4bf; font-size: .92em; vertical-align: bottom; }
+.rr td { padding: 5px 8px 5px 0; border-bottom: 1px solid #e3e8e5; vertical-align: top; word-wrap: break-word; }
+.rr .n { text-align: right; white-space: nowrap; }
+.rr .facts td { border: 0; padding: 2px 10px 2px 0; }
+.rr .facts td.k { color: #4d5a55; width: 17%; }
+.rr .facts td.v { width: 33%; }
+.rr .muted { color: #4d5a55; }
+.rr .gap { color: #9b2c1f; font-style: italic; }
+.rr .st { font-weight: 600; } .rr .ok { color: #1f6b52; } .rr .mid { color: #7a5600; } .rr .bad { color: #9b2c1f; }
+.rr .box { border: 1.5px solid #9b2c1f; background: #fdf3f1; padding: 9px 12px; margin: 14px 0 0; }
+.rr .box ul { margin: 4px 0 0; padding-left: 18px; }
+.rr .scroll { overflow-x: auto; }
+</style>
+{% if for_pdf %}</head><body>{% endif %}
+<div class="rr">
+<h1>Recall report: {{ na(b.item_name) }}</h1>
+<div class="muted">{{ company | e }} &middot; {{ doc.name | e }} &middot; <b>{{ "Confirmed" if doc.status == "Confirmed" else "Draft, not yet confirmed" }}</b> &middot; {{ doc.completeness | e }}</div>
+<div class="muted">Made by {{ users.get(doc.generated_by, doc.generated_by) | e }} on {{ moment(doc.generated_on) }}{% if doc.confirmed_by %}. Confirmed by {{ users.get(doc.confirmed_by, doc.confirmed_by) | e }} on {{ moment(doc.confirmed_on) }}{% endif %}</div>
+<div class="muted">Selected by: {{ doc.criteria | e }}</div>
+{% if d.missing %}
+<div class="box"><b>This report is incomplete.</b> Don't treat a gap below as proof that nobody was affected.
+<ul>{% for m in d.missing %}<li>{{ m | e }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+<h2>Supplier, product and batch</h2>
+<table class="facts">
+<tr><td class="k">Supplier</td><td class="v">{{ na(b.supplier_name) }}{% if b.supplier %} ({{ b.supplier | e }}){% endif %}</td><td class="k">Batch</td><td class="v">{{ b.name | e }}</td></tr>
+<tr><td class="k">Product</td><td class="v">{{ na(b.item_name) }}</td><td class="k">Supplier batch code</td><td class="v">{{ na(b.code) }}</td></tr>
+<tr><td class="k">SKU</td><td class="v">{{ b.item | e }}</td><td class="k">Expiry date</td><td class="v">{% if b.expiry_date %}{{ day(b.expiry_date) }}{% elif b.expiry_required %}{{ na("") }}{% else %}Not required{% endif %}</td></tr>
+<tr><td class="k">Batch status</td><td class="v">{{ status(b.status) }}{% if b.why %}: {{ b.why | e }}{% endif %}</td><td class="k">Best before</td><td class="v">{{ day(b.best_before) or "None given" }}</td></tr>
+</table>
+
+<h2>Remaining stock by location</h2>
+{% if d.locations %}<div class="scroll"><table><thead><tr><th>Location</th><th>Status</th><th class="n">On hand</th><th class="n">Held</th><th class="n">Reserved</th><th class="n">Available</th></tr></thead><tbody>
+{% for x in d.locations %}<tr><td>{{ x.location | e }}</td><td>{{ status(x.status) }}</td><td class="n">{{ fmt(x.on_hand) }}</td><td class="n">{{ fmt(x.held) }}</td><td class="n">{{ fmt(x.reserved) }}</td><td class="n">{{ fmt(x.available) }}</td></tr>{% endfor %}
+<tr><td colspan="2"><b>Total ({{ b.stock_uom | e }})</b></td><td class="n"><b>{{ fmt(d.total_on_hand) }}</b></td><td colspan="3"></td></tr></tbody></table></div>
+{% else %}<p>No stock of this batch remains at any location.</p>{% endif %}
+
+<h2>Stock movement history</h2>
+{% if d.movements %}<div class="scroll"><table><thead><tr><th>Date</th><th>Movement</th><th class="n">Quantity</th><th>From</th><th>To</th><th>Record</th><th>By</th></tr></thead><tbody>
+{% for x in d.movements %}<tr><td>{{ moment(x.happened_on) }}</td><td>{{ x.kind | e }}</td><td class="n">{{ fmt(x.qty) }}</td><td>{{ (x.origin or "") | e }}</td><td>{{ (x.destination or "") | e }}</td><td>{{ x.voucher_no | e }}{% if x.reference %}<br><span class="muted">{{ x.reference | e }}</span>{% endif %}</td><td>{{ (x.user_name or "") | e }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="gap">Missing. No movement records exist for this batch.</p>{% endif %}
+
+<h2>Customers and orders already supplied</h2>
+{% if d.supplied %}<div class="scroll"><table><thead><tr><th>Customer</th><th>Order</th><th>Dispatch</th><th>Date</th><th>From</th><th class="n">Supplied</th><th class="n">Returned</th></tr></thead><tbody>
+{% for x in d.supplied %}<tr><td>{{ na(x.customer_name) }}</td><td>{{ na(x.order) }}</td><td>{{ x.dispatch | e }}</td><td>{{ day(x.dispatched_on) }}</td><td>{{ x.location | e }}</td><td class="n">{{ fmt(x.qty) }}</td><td class="n">{{ fmt(x.returned or 0) }}</td></tr>{% endfor %}
+<tr><td colspan="5"><b>{{ d.customers }} customer{{ "" if d.customers == 1 else "s" }}</b></td><td class="n"><b>{{ fmt(d.total_supplied) }}</b></td><td></td></tr></tbody></table></div>
+{% else %}<p>No dispatch of this batch is recorded.{% if d.missing %} Records are missing, so customers may still have received it.{% endif %}</p>{% endif %}
+
+<h2>Open orders reserved against this batch</h2>
+{% if d.outstanding %}<div class="scroll"><table><thead><tr><th>Customer</th><th>Order</th><th>Status</th><th>Location</th><th class="n">Reserved</th><th></th></tr></thead><tbody>
+{% for x in d.outstanding %}<tr><td>{{ x.customer_name | e }}</td><td>{{ x.order | e }}</td><td>{{ x.order_status | e }}</td><td>{{ x.location | e }}</td><td class="n">{{ fmt(x.qty) }}</td><td>{% if x.reallocate %}Needs other stock{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p>None.</p>{% endif %}
+
+<h2>Deliveries from the supplier</h2>
+{% if d.receipts %}<div class="scroll"><table><thead><tr><th>Received</th><th>Delivery reference</th><th>Record</th><th>Location</th><th class="n">Quantity</th></tr></thead><tbody>
+{% for x in d.receipts %}<tr><td>{{ day(x.received) }}</td><td>{{ (x.reference or "") | e }}</td><td>{{ x.name | e }}</td><td>{{ x.location | e }}</td><td class="n">{{ fmt(x.qty) }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="gap">Missing. No delivery is recorded for this batch.</p>{% endif %}
+
+<h2>Issue, decision and investigation</h2>
+{% if d.issues or d.holds or d.notes %}
+{% for x in d.issues %}<p><b>{{ x.name | e }}: {{ x.status | e }}.</b> Flagged at {{ x.location | e }} by {{ (x.raised_by_name or "") | e }} on {{ moment(x.raised_on) }}. Reason: {{ x.reason | e }}
+{% if x.decision %}<br>{{ x.decision | e }} by {{ (x.decided_by_name or "") | e }} on {{ moment(x.decided_on) }}. Reason: {{ x.decision_reason | e }}{% endif %}</p>{% endfor %}
+{% for x in d.reversals %}<p><b>{{ x.name | e }}: recall {{ x.batch_issue | e }} reversed</b> by {{ x.reversed_by_name | e }} on {{ moment(x.reversed_on) }}. Review: {{ x.review | e }} Reason: {{ x.reason | e }}</p>{% endfor %}
+{% for x in d.holds %}<p>{{ x.name | e }}: {{ x.hold_type | e }} at {{ x.location | e }}, {{ "all stock there" if x.whole_location else fmt(x.qty) }} ({{ x.status | e }}). Reason: {{ x.reason | e }}</p>{% endfor %}
+{% for x in d.notes %}<p>Note by {{ x.noted_by_name | e }} on {{ moment(x.noted_on) }}: {{ x.note | e }}</p>{% endfor %}
+{% else %}<p>No issue is recorded against this batch.</p>{% endif %}
+</div>
+{% if for_pdf %}</body></html>{% endif %}

@@ -1,0 +1,87 @@
+{
+ "doctype": "DocType",
+ "name": "Denied Request",
+ "module": "FDIRT",
+ "engine": "InnoDB",
+ "actions": [],
+ "links": [],
+ "creation": "2026-12-22 12:00:00",
+ "modified": "2026-12-22 12:00:00",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "field_order": [
+  "happened_on",
+  "user",
+  "action",
+  "cb",
+  "message",
+  "address"
+ ],
+ "fields": [
+  {
+   "fieldname": "happened_on",
+   "fieldtype": "Datetime",
+   "label": "When",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Data",
+   "label": "User",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "action",
+   "fieldtype": "Data",
+   "label": "What was attempted",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "message",
+   "fieldtype": "Small Text",
+   "label": "Why it was refused",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Data",
+   "label": "Address",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "GFD Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  },
+  {
+   "role": "GFD Administrator",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "select": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "index_web_pages_for_search": 0,
+ "description": "",
+ "autoname": "hash",
+ "title_field": "action",
+ "in_create": 1
+}

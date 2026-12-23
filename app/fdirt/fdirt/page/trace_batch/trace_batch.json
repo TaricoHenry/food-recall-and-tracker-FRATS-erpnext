@@ -1,0 +1,31 @@
+{
+ "creation": "2026-12-22 10:00:00",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-12-22 10:00:00",
+ "modified_by": "Administrator",
+ "module": "FDIRT",
+ "name": "trace-batch",
+ "owner": "Administrator",
+ "page_name": "trace-batch",
+ "standard": "Yes",
+ "title": "Trace a batch",
+ "roles": [
+  {
+   "role": "GFD Warehouse Staff"
+  },
+  {
+   "role": "GFD Order Staff"
+  },
+  {
+   "role": "GFD Recall Officer"
+  },
+  {
+   "role": "GFD Manager"
+  },
+  {
+   "role": "GFD Administrator"
+  }
+ ]
+}

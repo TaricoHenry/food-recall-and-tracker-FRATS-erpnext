@@ -1,0 +1,30 @@
+.fdirt-page { padding: 16px 16px 40px; }
+.fdirt-section { margin: 0 0 28px; }
+.fdirt-section h3 { font-size: var(--text-lg, 16px); font-weight: 600; margin: 0 0 8px; color: var(--heading-color, var(--text-color)); }
+.fdirt-count { font-size: var(--text-sm, 12px); font-weight: 500; color: var(--text-muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.fdirt-scroll { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 8px; }
+.fdirt-table { width: 100%; border-collapse: collapse; font-size: var(--text-base, 13px); }
+.fdirt-table th { text-align: left; font-weight: 500; color: var(--text-muted); padding: 8px 12px; white-space: nowrap; background: var(--subtle-fg, var(--control-bg)); }
+.fdirt-table a { white-space: nowrap; }
+.fdirt-table td:last-child { min-width: 90px; }
+.fdirt-table td { padding: 8px 12px; border-top: 1px solid var(--border-color); vertical-align: top; }
+.fdirt-table .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fdirt-table td .btn { white-space: nowrap; margin: 0 4px 4px 0; }
+.fdirt-table a { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--border-color); }
+.fdirt-empty { color: var(--text-muted); margin: 0; }
+.fdirt-intro { margin: 0 0 4px; max-width: 65ch; }
+.fdirt-qty { width: 90px; display: inline-block; text-align: right; }
+.fdirt-line { font-size: var(--text-base, 14px); margin: 16px 0 8px; font-weight: 600; }
+.fdirt-line .text-muted { font-weight: 400; margin-left: 6px; }
+.fdirt-warn { border: 1px solid var(--red-300, #e0a39b); background: var(--bg-red, #fdf3f1); color: var(--text-on-red, #8a2318); border-radius: 8px; padding: 10px 14px; margin-bottom: 20px; }
+.fdirt-warn ul { margin: 4px 0 0; padding-left: 18px; }
+.fdirt-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 24px; margin: 0 0 24px; }
+.fdirt-facts dt { font-weight: 400; color: var(--text-muted); font-size: var(--text-sm, 12px); }
+.fdirt-facts dd { margin: 0; overflow-wrap: anywhere; }
+.fdirt-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; align-items: center; }
+.fdirt-bar input, .fdirt-bar select { max-width: 280px; }
+.fdirt-report { border: 1px solid var(--border-color); border-radius: 8px; background: #fff; padding: 24px; overflow-x: auto; }
+.fdirt-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 0 28px; }
+.fdirt-nowrap { white-space: nowrap; }
+/* ERPNext adds its own close and hold menu to orders. The server refuses it, so do not offer it. */
+[id^="page-Sales Order"] .inner-group-button[data-label="Status"] { display: none !important; }
