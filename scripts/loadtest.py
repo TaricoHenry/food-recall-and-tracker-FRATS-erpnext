@@ -136,7 +136,8 @@ check("95 of 100 finish in under 2 seconds", times[94] < 2, f"95th {times[94]:.2
 
 print(f"\n4. {PEOPLE} people for {SECONDS} seconds, about {THINK:g} seconds between steps")
 log, lock, stop = [], threading.Lock(), time.monotonic() + SECONDS
-crowd = [("W", u) for u in W] + [("O", u) for u in O] + [("R", u) for u in R] + [("M", u) for u in M]
+# Take turns between the roles, so that a small crowd has all of them.
+crowd = [(k, us[i]) for i in range(max(map(len, (W, O, R, M)))) for k, us in (("W", W), ("O", O), ("R", R), ("M", M)) if i < len(us)]
 crowd = (crowd + crowd)[:PEOPLE]
 
 
