@@ -3,7 +3,7 @@
 import frappe
 from frappe.utils import add_days, today
 
-from fdirt.tests.base import FAR, GEO, LIN, NAM, Case, json, orders, services, stock
+from fdirt.tests.base import FAR, GEO, LIN, NAM, Case, json, orders, services, stock, access
 
 
 class TestCase4(Case):
