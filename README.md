@@ -13,7 +13,7 @@ You need Docker Desktop running and about 6 GB of free disk.
 
 The first run takes a few minutes, longer if ERPNext still has to download. It makes random passwords in `.env`, installs everything and loads demo records. Running it again is safe.
 
-Open http://localhost:8003. The password for every demo person is `DEMO_PASSWORD` in `.env`.
+Open https://127.0.0.1:8003. The old http://localhost:8003 address sends you there. If your browser warns about the certificate, it was made on this computer: choose Advanced, then continue. The password for every demo person is `DEMO_PASSWORD` in `.env`.
 
 | Sign in as | Role | Place |
 | --- | --- | --- |
@@ -35,8 +35,9 @@ To start without demo records, use `./setup.sh --no-demo` on the first run, then
 | `./setup.sh` | Starts it again and applies changes |
 | `scripts/backup.sh` | Saves records and files in `backups/` |
 | `scripts/restore.sh backups/<date>` | Replaces the current records with a backup |
-| `scripts/test.sh` | Runs the 106 automated tests on a separate test site |
-| `scripts/loadtest.sh` | Checks sign-in, clashing requests, speed and 70 people at once |
+| `scripts/test.sh` | Runs the automated tests on a separate test site |
+| `scripts/screens.sh` | Presses every button in Chrome, on the test site. Needs Node and Chrome |
+| `scripts/loadtest.sh` | Checks clashing requests, speed and 70 people at once |
 
 `docker compose down -v` deletes all records. Make a backup first.
 

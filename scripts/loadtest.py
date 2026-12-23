@@ -21,8 +21,8 @@ def check(name, ok, detail=""):
 
 
 class Client:
-    def __init__(self, user=None, ip=None):
-        # ERPNext also locks the address after five wrong passwords, so the lock check uses its own.
+    def __init__(self, user=None, ip=None, base=BASE):
+        self.base = base
         self.ip = ip or f"10.0.{random.randrange(250)}.{random.randrange(1, 250)}"
         self.jar = CookieJar()
         self.open = urllib.request.build_opener(urllib.request.HTTPSHandler(context=TLS), urllib.request.HTTPCookieProcessor(self.jar)).open
@@ -39,7 +39,7 @@ class Client:
                 head["Content-Type"] = "application/json"
         start = time.monotonic()
         try:
-            with self.open(urllib.request.Request(BASE + path, data=data, headers=head, method=method), timeout=60) as r:
+            with self.open(urllib.request.Request(self.base + path, data=data, headers=head, method=method), timeout=60) as r:
                 code, body, headers = r.status, r.read().decode("utf-8", "replace"), r.headers
         except urllib.error.HTTPError as e:
             code, body, headers = e.code, e.read().decode("utf-8", "replace"), e.headers
@@ -93,10 +93,12 @@ check("refused requests are logged", code == 200 and W[0] in body, code)
 h = Client().call("login", {"usr": W[1], "pwd": PW})[2]
 cookie = next((c for c in h.get_all("Set-Cookie") if c.startswith("sid=")), "")
 check("the sign-in cookie is hidden from scripts", "httponly" in cookie.lower() and "samesite=lax" in cookie.lower())
-x = Client()
+# ERPNext also locks the address after five wrong passwords, and the web server does not believe an address we make up.
+# So this check goes round it, to show that the account itself is locked, whatever address the next try comes from.
+x = Client(base="http://backend:8000")
 codes = [x.call("login", {"usr": R[-1], "pwd": "wrong"})[0] for _ in range(5)]
-code, body, _ = Client().call("login", {"usr": R[-1], "pwd": PW})
-check("the right password is refused after five wrong ones", code != 200, f"{codes} then {code}")
+code, body, _ = Client(base="http://backend:8000").call("login", {"usr": R[-1], "pwd": PW})
+check("the right password is refused after five wrong ones, from another address too", code != 200, f"{codes} then {code}")
 R = R[:-1]
 
 print("\n2. Clashing requests")

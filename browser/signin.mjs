@@ -5,9 +5,7 @@ import { request } from "playwright-core";
 import { finish, go, login, note, open, PASSWORD, press, SITE } from "./lib.mjs";
 
 const url = new URL(SITE), minutes = (n) => new Promise((r) => setTimeout(r, n * 60000));
-let address = 0;
-/** A visitor from their own address, because five wrong passwords also lock the address they came from. */
-const visitor = () => request.newContext({ baseURL: SITE, ignoreHTTPSErrors: true, extraHTTPHeaders: { Accept: "application/json", "X-Forwarded-For": `10.9.${Math.floor(Math.random() * 250)}.${++address}` } });
+const visitor = () => request.newContext({ baseURL: SITE, ignoreHTTPSErrors: true, extraHTTPHeaders: { Accept: "application/json" } });
 const signIn = async (who, password = PASSWORD) => {
 	const v = await visitor();
 	return [v, (await v.post("/api/method/login", { form: { usr: `${who}@fdirt.example`, pwd: password } })).status()];

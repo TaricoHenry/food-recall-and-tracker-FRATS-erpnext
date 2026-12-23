@@ -10,8 +10,8 @@ const picks = [...data.big, ...data.batches.sort(() => Math.random() - 0.5)].sli
 const times = [];
 for (const batch of picks) {
 	const start = Date.now();
-	await page.evaluate((b) => frappe.set_route("trace-batch", b), batch);
-	await page.waitForFunction((b) => { const t = document.querySelector("#page-trace-batch .fdirt-page")?.innerText || ""; return t.includes(b) && /Movement|History/i.test(t) && !frappe.request.ajax_count; }, batch, { polling: 20 });
+	await page.evaluate((b) => { document.querySelector("#page-trace-batch .fdirt-page").replaceChildren(); frappe.set_route("trace-batch", b); }, batch);
+	await page.waitForFunction((b) => { const p = document.querySelector("#page-trace-batch"); return p.innerText.includes(b) && /movement history/i.test(p.querySelector(".fdirt-page").innerText); }, batch, { polling: 20 });
 	times.push((Date.now() - start) / 1000);
 }
 const traces = show(times);

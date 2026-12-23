@@ -95,5 +95,12 @@ def big():
 		report = frappe.db.get_value("Recall Report", {"batch": batch}) or recall.generate_report(batch=batch)["name"]
 		out[lines] = report
 		frappe.db.commit()
+	c, short = Case(), 100 - frappe.db.count("Batch")
+	c.n, c.count = frappe.generate_hash(length=6), 0
+	if short > 0:
+		item, supplier = c.item(), c.supplier()
+		for _ in range(short + 5):
+			c.transfer(c.batch(item, supplier, qty=20), 5)
+		frappe.db.commit()
 	recent = frappe.get_all("Batch", filters={"fdirt_supplier_batch_code": ("not like", "BIG-%")}, pluck="name", limit=400, order_by="creation desc")
 	print("BIG " + json.dumps({"reports": out, "batches": recent, "big": frappe.get_all("Batch", filters={"fdirt_supplier_batch_code": ("like", "BIG-%")}, pluck="name")}))

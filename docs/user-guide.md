@@ -28,14 +28,14 @@ The menu on the left is the same for everyone. Buttons appear only if your role 
 
 1. Trace a batch: search by supplier, product, SKU or batch code.
 2. The page shows remaining stock, every customer supplied, open orders and all movements. Add notes as you investigate.
-3. Choose Make recall report, check the draft, then Confirm report. A draft can't be confirmed if records changed since; make a new one.
+3. Choose Make recall report, check the draft, add notes if you need to, then Confirm report. A draft can't be confirmed if records changed since; make a new one.
 4. Choose Export PDF. If anything is missing from the records, the report says Incomplete and lists what.
 
 ## Manager
 
 The Dashboard lists what is waiting for you:
 
-- **Held and recalled batches**: Decide confirms the recall or clears the batch.
+- **Held and recalled batches**: Decide confirms the recall or clears the batch. Clearing it needs evidence, such as a lab result.
 - **Adjustments**: Approve or Reject.
 - **Transfer differences**: Resolve as found, lost or damaged.
 - **Batches missing an expiry date**: Correct dates.
@@ -54,7 +54,9 @@ Executives can see the dashboard, stock and reports, and can't change anything.
 
 ## Reports
 
-Open a report, set the filters, then use the menu with three dots and Export for CSV or Excel.
+Open a report, set the filters, then use the menu with three dots and Export for CSV or Excel. The file says who made it, when, and with which filters.
+
+There are twelve: stock by location, batch movements, deliveries received, products and suppliers, order status, dispatch history, reallocation list, expiry and corrections, adjustment history, recall history, system history and refused requests. You see the ones your role allows. Warehouse staff never see customer names.
 
 ## Signing in
 

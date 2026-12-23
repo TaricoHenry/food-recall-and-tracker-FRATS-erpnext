@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs the automated tests on their own site. Your records are not touched.
 #   scripts/test.sh            all tests
-#   scripts/test.sh recall     one file (records_receiving, stock, orders, recall, access)
+#   scripts/test.sh recall     one file (requirements, use_cases, quality, records_receiving, stock, orders, recall, access)
 #   scripts/test.sh --fresh    remake the test site first
 set -euo pipefail
 cd "$(dirname "$0")/.."
