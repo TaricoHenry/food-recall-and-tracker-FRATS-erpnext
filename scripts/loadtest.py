@@ -2,11 +2,14 @@
 
 1. Sign-in and permission rules   2. Clashing requests   3. 100 timed requests   4. Many people at once
 """
-import json, os, random, statistics, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import json, os, random, ssl, statistics, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from http.cookiejar import CookieJar
 
-BASE, SITE, PW = os.environ.get("BASE", "http://backend:8000"), "fdirt-test.localhost", os.environ["LOAD_PASSWORD"]
-PEOPLE, SECONDS = int(os.environ.get("PEOPLE", 70)), int(os.environ.get("SECONDS", 45))
+BASE, SITE, PW = os.environ["BASE"], "fdirt-test.localhost", os.environ["LOAD_PASSWORD"]
+PEOPLE, SECONDS, THINK = int(os.environ.get("PEOPLE", 70)), int(os.environ.get("SECONDS", 45)), float(os.environ.get("THINK", 2))
+# The certificate is made for 127.0.0.1, and here the web server is called by its container name.
+TLS = ssl.create_default_context()
+TLS.check_hostname, TLS.verify_mode = False, ssl.CERT_NONE
 D = json.loads(open(sys.argv[1]).read())
 bad = []
 
@@ -22,7 +25,7 @@ class Client:
         # ERPNext also locks the address after five wrong passwords, so the lock check uses its own.
         self.ip = ip or f"10.0.{random.randrange(250)}.{random.randrange(1, 250)}"
         self.jar = CookieJar()
-        self.open = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar)).open
+        self.open = urllib.request.build_opener(urllib.request.HTTPSHandler(context=TLS), urllib.request.HTTPCookieProcessor(self.jar)).open
         self.user = user
         if user:
             code, body, _ = self.call("login", {"usr": user, "pwd": PW})
@@ -129,14 +132,24 @@ for i in range(100):
 times.sort()
 check("95 of 100 finish in under 2 seconds", times[94] < 2, f"95th {times[94]:.2f}s, middle {times[50]:.2f}s, slowest {times[-1]:.2f}s")
 
-print(f"\n4. {PEOPLE} people for {SECONDS} seconds")
+print(f"\n4. {PEOPLE} people for {SECONDS} seconds, about {THINK:g} seconds between steps")
 log, lock, stop = [], threading.Lock(), time.monotonic() + SECONDS
 crowd = [("W", u) for u in W] + [("O", u) for u in O] + [("R", u) for u in R] + [("M", u) for u in M]
 crowd = (crowd + crowd)[:PEOPLE]
 
 
+died = []
+
+
 def person(kind, user):
-    time.sleep(random.random() * 4)
+    try:
+        work(kind, user)
+    except Exception as e:
+        died.append(f"{user}: {e!r}")
+
+
+def work(kind, user):
+    time.sleep(random.random() * 2 * THINK)
     c = Client(user)
     while time.monotonic() < stop:
         it = random.choice(D["items"])
@@ -155,11 +168,15 @@ def person(kind, user):
                 what, r = "dispatch", c.call("fdirt.orders.dispatch_order", {"order": doc["name"], "request_id": rid(), "lines": json.dumps([{"line": doc["items"][0]["name"], "batch": opts, "warehouse": P, "qty": 3}])})
         else: what, r = "search", c.get("fdirt.recall.search_batches", text=it["item"])
         with lock: log.append((what, r[0], c.took, r[1][:300] if r[0] != 200 else ""))
-        time.sleep(1 + random.random() * 2)
+        time.sleep(THINK * (.5 + random.random()))
 
 
 ts = [threading.Thread(target=person, args=p) for p in crowd]
 [t.start() for t in ts]
+while time.monotonic() < stop - 1:
+    time.sleep(min(600, stop - time.monotonic()))
+    with lock:
+        print(f"      {time.strftime('%H:%M')}  {len(log)} requests, {sum(x[1] != 200 for x in log)} failed, slowest {max([x[2] for x in log] or [0]):.2f}s")
 [t.join() for t in ts]
 fails = [x for x in log if x[1] != 200]
 for what in sorted({x[0] for x in log}):
@@ -168,6 +185,8 @@ for what in sorted({x[0] for x in log}):
 for x in fails[:3]: print("      ", x)
 slow = sorted(x[2] for x in log)[int(len(log) * .95)]
 check("95 of 100 finish in under 2 seconds with everyone on", slow < 2, f"95th {slow:.2f}s, slowest {max(x[2] for x in log):.2f}s")
+if PEOPLE <= 10: check("none takes more than 5 seconds (NFR-P1)", max(x[2] for x in log) < 5)
+check("everyone was still working at the end", all(not t.is_alive() for t in ts) and died == [], died[:3])
 check("fewer than 1 in 100 fail", len(fails) / max(1, len(log)) < .01, f"{len(fails)} of {len(log)}")
 print("\nAll passed." if not bad else "\nFAILED: " + ", ".join(bad))
 sys.exit(bool(bad))

@@ -13,6 +13,11 @@ from fdirt.stock import fmt
 
 
 # ------------------------------------------------------------------ flag and hold
+def _tell_screens():
+	"""Open dashboards and stock screens fetch again, so nobody works from a list made before the recall. Carries no data."""
+	frappe.publish_realtime("fdirt_recall", after_commit=True)
+
+
 @frappe.whitelist(methods=["POST"])
 def flag_batch(batch=None, warehouse=None, reason=None, request_id=None):
 	"""FR-065 to FR-070. Any staff member may do this; the hold starts at once."""
@@ -40,6 +45,7 @@ def flag_batch(batch=None, warehouse=None, reason=None, request_id=None):
 		message = _("Batch {0} is on hold at every location. A manager has to review {1}.").format(batch, issue.name)
 	else:
 		message = _("{0} was saved and dispatch is blocked, but the hold could not be applied at every location. It is marked Pending Attention.").format(issue.name)
+	_tell_screens()
 	return finish(request_id, issue.doctype, issue.name, message, hold_status=issue.hold_status)
 
 
@@ -82,9 +88,9 @@ def _tell_managers(issue):
 @frappe.whitelist(methods=["POST"])
 def decide_issue(issue=None, decision=None, reason=None, warehouse=None, evidence=None, request_id=None):
 	"""FR-068, FR-070, FR-092: a manager confirms the recall or clears the batch. Clearing it needs evidence (FR-035)."""
+	require("decide_recall")
 	required({_("Issue"): issue, _("Decision"): decision, _("Reason"): reason})
 	doc = frappe.get_doc("Batch Issue", issue)
-	require("decide_recall")
 	if decision not in ("Confirm Recall", "Clear"):
 		frappe.throw(_("Choose to confirm the recall or clear the batch."))
 	if decision == "Clear":
@@ -114,6 +120,7 @@ def decide_issue(issue=None, decision=None, reason=None, warehouse=None, evidenc
 		)
 	refresh_batch(doc.batch)
 	orders.refresh_orders_for(doc.batch)
+	_tell_screens()
 	return finish(request_id, doc.doctype, doc.name, message, status=doc.status)
 
 
@@ -125,8 +132,8 @@ def _after_lift(batch):
 @frappe.whitelist(methods=["POST"])
 def reverse_recall(issue=None, review=None, reason=None, request_id=None):
 	"""FR-071: the original recall stays, and the reversal is its own record."""
-	required({_("Recall"): issue})
 	require("reverse_recall")
+	required({_("Recall"): issue})
 	required({_("Review of the affected stock"): review, _("Reason"): reason})
 	doc = frappe.get_doc("Batch Issue", issue)
 	stock.lock()
@@ -143,6 +150,7 @@ def reverse_recall(issue=None, review=None, reason=None, request_id=None):
 	doc.save(ignore_permissions=True)
 	refresh_batch(doc.batch)
 	orders.refresh_orders_for(doc.batch)
+	_tell_screens()
 	return finish(request_id, reversal.doctype, reversal.name, _("The recall was reversed as {0}. {1}").format(reversal.name, _after_lift(doc.batch)))
 
 

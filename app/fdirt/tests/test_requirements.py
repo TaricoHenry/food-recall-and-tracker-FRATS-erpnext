@@ -981,6 +981,21 @@ class AccessAndHistory(Base):
 					tried += 1
 		self.assertGreater(tried, 80)
 
+	def test_fr090_093_refused_before_anything_is_looked_up(self):
+		"""Someone without the right must not learn whether a record exists, and the attempt must be logged."""
+		calls = {
+			"decide_recall": (recall.decide_issue, {"issue": "x"}), "reverse_recall": (recall.reverse_recall, {}), "approve_adjustment": (services.decide_adjustment, {}),
+			"release_hold": (services.close_hold, {}), "resolve_discrepancy": (services.resolve_discrepancy, {"discrepancy": "x", "resolution": "Lost", "reason": "x"}),
+			"order": (orders.reallocate, {"order": "x"}), "dispatch": (orders.dispatch_options, {"order": "x"}), "return": (orders.record_return, {}), "report": (recall.generate_report, {}),
+			"archive": (recall.archive, {"doctype": "Recall Report", "name": "x"}), "view_report": (recall.view_report, {"report": "x"}), "note": (recall.add_note, {}), "trace": (recall.trace, {"batch": "x"}), "correct_dates": (services.correct_batch_dates, {"batch": "x"}),
+		}
+		for action, (act, args) in calls.items():
+			for role in (r for r in access.ROLES if r not in access.ACTIONS[action][0]):
+				frappe.local.fdirt_denied = None
+				with self.subTest(f"{role}: {action}"), self.as_role(role), self.refused("You are not allowed to", error=frappe.PermissionError):
+					act(**args)
+				self.assertEqual(frappe.local.fdirt_denied["action"], action)
+
 	def test_fr091_warehouse_staff_never_get_customer_details(self):
 		item = self.item()
 		batch = self.batch(item, qty=20)

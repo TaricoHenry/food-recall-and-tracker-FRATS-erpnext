@@ -262,6 +262,7 @@ def _open_order(order):
 @frappe.whitelist(methods=["POST"])
 def reallocate(order=None):
 	"""Swap reservations on blocked batches for good stock (FR-063, FR-080)."""
+	require("order")
 	doc = _open_order(order)
 	for row in doc.items:
 		require("order", row.warehouse)
@@ -289,6 +290,7 @@ def change_quantity(order=None, line=None, qty=None):
 	"""FR-051: reducing a line releases what it no longer needs."""
 	from erpnext.controllers.accounts_controller import update_child_qty_rate
 
+	require("order")
 	doc = _open_order(order)
 	row = next((x for x in doc.items if x.name == line), None)
 	if not row:
@@ -326,6 +328,7 @@ def refuse(b, warehouse, status, why):
 @frappe.whitelist()
 def dispatch_options(order):
 	"""What to send, with suggested batches in the order they should leave (FR-059, FR-060)."""
+	require("dispatch")
 	doc = _open_order(order)
 	for row in doc.items:
 		require("dispatch", row.warehouse)

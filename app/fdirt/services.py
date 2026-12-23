@@ -444,6 +444,7 @@ def confirm_transfer(transfer=None, qty=None, request_id=None):
 @frappe.whitelist(methods=["POST"])
 def resolve_discrepancy(discrepancy=None, resolution=None, reason=None, request_id=None):
 	"""FR-029."""
+	require("resolve_discrepancy")
 	required({_("Discrepancy"): discrepancy, _("Resolution"): resolution, _("Reason"): reason})
 	d = frappe.get_doc("Transfer Discrepancy", discrepancy)
 	if not can("resolve_discrepancy", d.from_warehouse):
@@ -510,8 +511,8 @@ def hold_stock(batch=None, warehouse=None, qty=None, hold_type=None, reason=None
 @frappe.whitelist(methods=["POST"])
 def close_hold(hold=None, outcome=None, reason=None, evidence=None, request_id=None):
 	"""FR-035, FR-054: a manager decides what happens to held stock, with a reason and evidence."""
-	required({_("Hold"): hold})
 	require("release_hold")
+	required({_("Hold"): hold})
 	h = frappe.get_doc("Stock Hold", hold)
 	require("release_hold", h.warehouse)
 	required({_("Outcome"): outcome, _("Reason"): reason, _("Evidence"): evidence})
@@ -605,8 +606,8 @@ def _check_adjustment(batch, warehouse, change):
 
 @frappe.whitelist(methods=["POST"])
 def decide_adjustment(adjustment=None, approve=None, note=None, request_id=None):
-	required({_("Adjustment"): adjustment})
 	require("approve_adjustment")
+	required({_("Adjustment"): adjustment})
 	a = frappe.get_doc("Stock Adjustment", adjustment)
 	require("approve_adjustment", a.warehouse)
 	stock.lock()

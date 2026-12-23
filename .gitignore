@@ -7,3 +7,4 @@ node_modules/
 test-results/
 backups/
 certs/
+browser/shots/

@@ -33,9 +33,9 @@ def make():
 	frappe.flags.in_import = False
 	supplier, customer = c.supplier(), c.customer()
 	items = []
-	for _ in range(12):
+	for i in range(12):
 		item = c.item()
-		items.append({"item": item, "batches": [c.batch(item, supplier=supplier, qty=5000) for _ in range(3)]})
+		items.append({"item": item, "batches": [c.batch(item, supplier=supplier, qty=5000 if i == 11 else 50000) for _ in range(3)]})
 	# One batch with 10 left and 20 orders after it: the clash test.
 	scarce = c.item()
 	last = c.batch(scarce, supplier=supplier, qty=10)
@@ -72,25 +72,28 @@ def verify():
 	print("VERIFY " + json.dumps({"checked": len(ledger), "wrong": wrong[:20]}))
 
 
-def big_pdf(lines=500):
-	"""NFR-P3: the PDF of a recall report with 500 customer lines."""
-	import time
-
+def big():
+	"""NFR-P2, NFR-P3: three recalled batches with 100, 250 and 500 dispatches, each with its report. Made once and kept."""
 	from fdirt import recall
 
-	c = Case()
+	if not frappe.conf.fdirt_test_site:
+		raise SystemExit("Refusing to run: this is not the test site.")
 	frappe.set_user("Administrator")
-	c.n, c.count = frappe.generate_hash(length=6), 0
-	item = c.item()
-	batch = c.batch(item, qty=1000)
-	order = c.order(item, 2)
-	c.dispatch(order, batch, 2)
-	c.confirm(batch)
-	doc = frappe.get_doc("Recall Report", recall.generate_report(batch=batch)["name"])
-	data = json.loads(doc.snapshot)
-	data["supplied"] = data["supplied"] * lines
-	doc.snapshot = json.dumps(data)
-	start = time.monotonic()
-	pdf = recall.make_pdf(recall.report_html(doc, for_pdf=True))
-	print("PDF " + json.dumps({"lines": lines, "seconds": round(time.monotonic() - start, 2), "bytes": len(pdf), "complete": b"%%EOF" in pdf[-1024:]}))
-	frappe.db.rollback()
+	out = {}
+	for lines in (100, 250, 500):
+		c = Case()
+		c.n, c.count = frappe.generate_hash(length=6), 0
+		batch = frappe.db.get_value("Batch", {"fdirt_supplier_batch_code": f"BIG-{lines}"})
+		if not batch:
+			item, customers = c.item(name=f"Recall of {lines}"), [c.customer() for _ in range(40)]
+			batch = c.batch(item, code=f"BIG-{lines}", qty=lines * 3)
+			for i in range(lines):
+				c.dispatch(c.order(item, 2, customer=customers[i % 40]), batch, 2)
+				if i % 25 == 0:
+					frappe.db.commit()
+			c.confirm(batch)
+		report = frappe.db.get_value("Recall Report", {"batch": batch}) or recall.generate_report(batch=batch)["name"]
+		out[lines] = report
+		frappe.db.commit()
+	recent = frappe.get_all("Batch", filters={"fdirt_supplier_batch_code": ("not like", "BIG-%")}, pluck="name", limit=400, order_by="creation desc")
+	print("BIG " + json.dumps({"reports": out, "batches": recent, "big": frappe.get_all("Batch", filters={"fdirt_supplier_batch_code": ("like", "BIG-%")}, pluck="name")}))

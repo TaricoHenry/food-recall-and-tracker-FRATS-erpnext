@@ -274,7 +274,7 @@ def system_history(filters=None):
 	if f.get("to_date"):
 		where.append(["happened_on", "<", add_days(f["to_date"], 1)])
 	where += [[field, "=", f[key]] for key, field in (("user", "user"), ("record_type", "reference_doctype"), ("record", "reference_name"), ("warehouse", "warehouse")) if f.get(key)]
-	rows = frappe.get_list("Audit Entry", filters=where, fields=["name", "happened_on", "user", "action", "reference_doctype", "reference_name", "warehouse", "summary", "changes"], order_by="happened_on, creation", limit_page_length=0)
+	rows = frappe.get_list("Audit Entry", filters=where, fields=["name", "happened_on", "user", "action", "reference_doctype", "reference_name", "warehouse", "summary", "changes"], order_by="happened_on desc, creation desc", limit_page_length=0)
 	users = stock.user_names({r.user for r in rows})
 	for r in rows:
 		r.update(who=users.get(r.user, r.user), location=location_name(r.warehouse) if r.warehouse else "", changed="; ".join(_("{0}: {1} to {2}").format(c[0], c[1] or _("empty"), c[2] or _("empty")) for c in frappe.parse_json(r.changes or "[]")))
@@ -290,6 +290,6 @@ def refused_requests(filters=None):
 		where.append(["happened_on", "<", add_days(f["to_date"], 1)])
 	if f.get("user"):
 		where.append(["user", "=", f["user"]])
-	rows = frappe.get_list("Denied Request", filters=where, fields=["happened_on", "user", "action", "message", "address"], order_by="happened_on, creation", limit_page_length=0)
+	rows = frappe.get_list("Denied Request", filters=where, fields=["happened_on", "user", "action", "message", "address"], order_by="happened_on desc, creation desc", limit_page_length=0)
 	columns = [col("When", "happened_on", "Datetime", 160), col("User", "user", width=200), col("Attempted", "action", width=170), col("Why it was refused", "message", width=420), col("Address", "address", width=260)]
 	return columns, rows, made(f)

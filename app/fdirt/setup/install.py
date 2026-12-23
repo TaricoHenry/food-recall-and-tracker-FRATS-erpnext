@@ -281,6 +281,8 @@ def forms():
 	make_property_setter("Sales Order", "set_warehouse", "reqd", 1, "Check", validate_fields_for_doctype=False)
 	make_property_setter("Sales Order", "delivery_date", "reqd", 1, "Check", validate_fields_for_doctype=False)
 	make_property_setter("Item", "item_name", "reqd", 1, "Check", validate_fields_for_doctype=False)
+	# The form doesn't show this one, so it must fill itself in or no product could be saved.
+	make_property_setter("Item", "item_group", "default", "Products", "Text", validate_fields_for_doctype=False)
 	for field in ("item", "supplier", "expiry_date"):
 		make_property_setter("Batch", field, "read_only", 1, "Check", validate_fields_for_doctype=False)
 	for doctype in ("Item", "Supplier", "Customer", "Batch", "Warehouse"):

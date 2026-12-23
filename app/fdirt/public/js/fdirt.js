@@ -385,4 +385,11 @@ frappe.provide("fdirt");
 		page.body_el = $('<div class="fdirt-page"></div>').appendTo(page.main);
 		return page;
 	};
+
+	// A recall somewhere else: fetch again, unless the person is in the middle of a form.
+	const fresh = frappe.utils.debounce(() => {
+		const page = frappe.pages[(frappe.get_route() || [])[0]];
+		if (page && page.fdirt_refresh && !(window.cur_dialog && cur_dialog.display)) page.fdirt_refresh();
+	}, 500);
+	$(document).on("app_ready", () => frappe.realtime.on("fdirt_recall", fresh));
 })();
