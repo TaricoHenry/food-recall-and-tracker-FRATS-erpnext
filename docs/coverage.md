@@ -16,10 +16,10 @@ All 96 functional requirements and all nine use cases are built, and each has it
 
 | ID | Target | Result |
 | --- | --- | --- |
-| P1 | 10 people for 30 minutes: 95% under 2 s, none over 5 s | Being measured |
+| P1 | 10 people for 30 minutes: 95% under 2 s, none over 5 s | Pass. 0 of 9,576 requests failed, 95% under 0.13 s, slowest 0.33 s |
 | P2 | 100 traces: 95% under 5 s, none over 10 s | Slowest 0.11 s, press to screen. The first run included batches with 500 dispatches: slowest 0.14 s |
 | P3 | 15 PDF exports of 100, 250 and 500 lines under 10 s | Slowest 0.87 s, with 500 real dispatches |
-| P4 | 70 people for 6 hours, under 1% failures | Being measured |
+| P4 | 70 people for 6 hours, under 1% failures | Not proven yet. The Mac went to sleep and cut the run off. Until then, 3.5 hours: 82,802 requests, 0 failed, slowest 2.37 s |
 | P5 | Every function under 10 s at 10 Mbps, 5 runs | 255 steps, slowest 7.4 s, in Chrome slowed to 10 Mbps |
 | S1, S2 | 20 bad batches: 40 allocations and 40 dispatches refused; 20 good ones allowed | 80 of 80 refused, stock unchanged, 20 of 20 allowed |
 | S3 | Batch ID and status in every refusal | 80 of 80 |
@@ -31,7 +31,7 @@ All 96 functional requirements and all nine use cases are built, and each has it
 | SEC3 | Every refusal stored | 16 refused over the network, 16 stored |
 | SEC4 | 3 history entries can't be changed or deleted | 18 tries as Administrator, 6 of them straight in the database: all refused |
 | SEC5 | TLS between browser and server | TLS 1.2 and 1.3 only. Plain HTTP is sent to HTTPS |
-| Q1 | Stock matches independent sums in two warehouses | 200 random steps, 0 differences. After a 30-minute load test, 3,386 batch and location pairs, 0 differences |
+| Q1 | Stock matches independent sums in two warehouses | 200 random steps, 0 differences. After each load test, 0 differences (10,193 batch and location pairs after the longest) |
 | Clashes | | 20 orders for the last 10 cases: one won. One dispatch sent 20 times: recorded once |
 
 ## Known limits
